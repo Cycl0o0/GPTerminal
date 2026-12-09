@@ -20,8 +20,19 @@ type AnthropicProvider struct {
 }
 
 func NewAnthropicProvider(apiKey string) *AnthropicProvider {
+	return NewAnthropicProviderWithBaseURL(apiKey, "")
+}
+
+// NewAnthropicProviderWithBaseURL builds a provider against a custom API base
+// URL (proxies / gateways serving Anthropic-compatible endpoints). An empty
+// baseURL uses the SDK default (api.anthropic.com).
+func NewAnthropicProviderWithBaseURL(apiKey, baseURL string) *AnthropicProvider {
+	opts := []option.RequestOption{option.WithAPIKey(apiKey)}
+	if baseURL != "" {
+		opts = append(opts, option.WithBaseURL(baseURL))
+	}
 	return &AnthropicProvider{
-		client: anthropic.NewClient(option.WithAPIKey(apiKey)),
+		client: anthropic.NewClient(opts...),
 	}
 }
 
@@ -42,16 +53,42 @@ func (p *AnthropicProvider) CreateChatCompletionStream(ctx context.Context, req 
 	return &anthropicStream{stream: stream}, nil
 }
 
+// fallbackAnthropicModels is used only when the live /v1/models query fails
+// (offline, older endpoint without the models API, etc.).
+var fallbackAnthropicModels = []string{
+	"claude-sonnet-4-20250514",
+	"claude-haiku-4-20250414",
+	"claude-opus-4-20250514",
+	"claude-3-5-sonnet-20241022",
+	"claude-3-5-haiku-20241022",
+}
+
 func (p *AnthropicProvider) ListModels(ctx context.Context) ([]string, error) {
-	models := []string{
-		"claude-sonnet-4-20250514",
-		"claude-haiku-4-20250414",
-		"claude-opus-4-20250514",
-		"claude-3-5-sonnet-20241022",
-		"claude-3-5-haiku-20241022",
+	// Query the live /v1/models endpoint so the list reflects what the
+	// configured key/endpoint actually serves (custom gateways included),
+	// instead of a stale hardcoded set that 404s on request.
+	var ids []string
+	iter := p.client.Models.ListAutoPaging(ctx, anthropic.ModelListParams{
+		Limit: anthropic.Int(1000),
+	})
+	for iter.Next() {
+		if id := iter.Current().ID; id != "" {
+			ids = append(ids, id)
+		}
 	}
-	sort.Strings(models)
-	return models, nil
+	if err := iter.Err(); err != nil {
+		// Endpoint unreachable or lacks the models API — degrade gracefully.
+		fallback := append([]string(nil), fallbackAnthropicModels...)
+		sort.Strings(fallback)
+		return fallback, nil
+	}
+	if len(ids) == 0 {
+		fallback := append([]string(nil), fallbackAnthropicModels...)
+		sort.Strings(fallback)
+		return fallback, nil
+	}
+	sort.Strings(ids)
+	return ids, nil
 }
 
 func (p *AnthropicProvider) convertRequest(req openai.ChatCompletionRequest) anthropic.MessageNewParams {

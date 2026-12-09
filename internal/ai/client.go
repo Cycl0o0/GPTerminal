@@ -18,6 +18,24 @@ type Client struct {
 	openaiProv  *OpenAIProvider
 }
 
+// anthropicBaseOverride returns a custom base URL to hand the Anthropic SDK, or
+// "" to keep the SDK default (api.anthropic.com). The shared config
+// api_base_url is OpenAI-shaped and usually ends in "/v1"; the Anthropic SDK
+// appends its own "/v1", so forwarding a standard Anthropic/OpenAI URL would
+// double the path. Only forward a genuinely different gateway host.
+func anthropicBaseOverride(baseURL string) string {
+	if baseURL == "" || baseURL == config.DefaultBaseURL {
+		return ""
+	}
+	trimmed := strings.TrimRight(baseURL, "/")
+	trimmed = strings.TrimSuffix(trimmed, "/v1")
+	switch trimmed {
+	case "https://api.anthropic.com", "http://api.anthropic.com":
+		return ""
+	}
+	return baseURL
+}
+
 func NewClient() (*Client, error) {
 	return NewClientWithBaseURL(config.APIBaseURL())
 }
@@ -47,7 +65,13 @@ func NewClientWithBaseURL(baseURL string) (*Client, error) {
 		if key == "" {
 			return nil, fmt.Errorf("Anthropic API key not set. Run: gpterminal config set anthropic_api_key <key>\nOr set ANTHROPIC_API_KEY environment variable")
 		}
-		ap := NewAnthropicProvider(key)
+		// Only override the Anthropic SDK base URL for a genuinely custom
+		// gateway. The shared config api_base_url defaults to the OpenAI URL and
+		// commonly holds "https://api.anthropic.com/v1"; the SDK already targets
+		// api.anthropic.com and appends its own "/v1", so passing that value
+		// would double the path ("/v1/v1/models" → 404). Skip the standard
+		// Anthropic hosts and the OpenAI default; let the SDK use its own.
+		ap := NewAnthropicProviderWithBaseURL(key, anthropicBaseOverride(baseURL))
 		return &Client{provider: ap}, nil
 
 	case "gemini":
