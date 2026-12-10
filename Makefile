@@ -1,26 +1,23 @@
 BINARY := gpterminal
-VERSION := 3.0.0
-GOFLAGS := -ldflags="-s -w"
-PLATFORMS := linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64
+PREFIX ?= /usr/local
 
-.PHONY: build install clean release
+.PHONY: build install test lint clean
 
 build:
-	go build $(GOFLAGS) -o $(BINARY) .
+	cargo build --release --locked -p $(BINARY)
 
-install: build
-	sudo cp $(BINARY) /usr/local/bin/$(BINARY)
+# Run `make build` first, then `sudo make install`: cargo should not run as root.
+install:
+	@test -x target/release/$(BINARY) || { echo "target/release/$(BINARY) not found: run 'make build' first"; exit 1; }
+	install -d $(DESTDIR)$(PREFIX)/bin
+	install -m 755 target/release/$(BINARY) $(DESTDIR)$(PREFIX)/bin/$(BINARY)
+
+test:
+	cargo test --workspace --locked
+
+lint:
+	cargo fmt --all -- --check
+	cargo clippy --workspace --all-targets --locked -- -D warnings
 
 clean:
-	rm -f $(BINARY)
-	rm -rf dist
-
-release:
-	@mkdir -p dist
-	@for platform in $(PLATFORMS); do \
-		os=$${platform%/*}; arch=$${platform#*/}; \
-		ext=""; [ "$$os" = "windows" ] && ext=".exe"; \
-		echo "Building $$os/$$arch..."; \
-		GOOS=$$os GOARCH=$$arch go build $(GOFLAGS) -o dist/$(BINARY)-$$os-$$arch$$ext .; \
-	done
-	@echo "Release binaries built in dist/"
+	cargo clean

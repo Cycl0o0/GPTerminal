@@ -13,7 +13,7 @@ jobs:
   no-binaries:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Fail if any tracked file is a binary executable / large build artifact.
       # Catches the historical mistake of committing the compiled GPTerminal binary.
@@ -45,11 +45,16 @@ jobs:
 
   gitleaks:
     runs-on: ubuntu-latest
+    # The action lists a pull request's commits through the API.
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Scan for secrets (gitleaks)
         uses: gitleaks/gitleaks-action@v2
         env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITLEAKS_ENABLE_UPLOAD_ARTIFACT: "false"
