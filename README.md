@@ -1,660 +1,754 @@
 # GPTerminal
 
-AI-powered terminal assistant that integrates OpenAI GPT, Anthropic Claude, Google Gemini, OpenClaw, or other OpenAI API-compatible models (like Ollama) into your Linux, macOS, and Windows terminal.
+An AI assistant for the terminal: ask, run and fix commands, write and review code.
 
-## Features
+GPTerminal answers questions about your work, turns a description into a shell
+command, repairs the command that just failed, carries out tasks that take
+several commands, edits and reviews code, and teaches commands with hands-on
+lessons. It also comes as a shell, `gptsh`, with the assistant at the prompt.
+A model only ever proposes: every command it writes is checked by a local
+policy before anything runs. GPTerminal talks to OpenAI, Anthropic, Google
+Gemini, an OpenClaw gateway, or any server with the OpenAI API (Ollama, LM
+Studio, a gateway). It runs on Linux, macOS and Windows, on x86_64 and arm64.
 
-- **Command Fix** (`gpterminal fix` / `fuck`) - AI-corrects your last failed command
-- **TUI Chat** (`gpterminal chat`) - Interactive chat with markdown rendering, one-shot stdin mode, local tools, and web search/fetch
-- **GPTRun** (`gpterminal run "<request>"`) - One-command AI execution with review, risk checks, and optional retry
-- **GPTEdit** (`gpterminal edit <file> <instruction...>`) - AI file editing with diff preview and approval
-- **GPTReview** (`gpterminal review`) - AI review for files, repo diffs, or staged diffs
-- **GPTCommit** (`gpterminal commit`) - AI-generated commit messages from the staged diff
-- **GPTExplainDiff** (`gpterminal explain-diff`) - Plain-language explanations of git diffs
-- **GPTSessions** (`gpterminal sessions`) - List, inspect, rename, and delete saved chat or GPTDo sessions
-- **Risk Evaluation** (`gpterminal risk <cmd>`) - Color-coded danger assessment of shell commands
-- **Vibe Mode** (`gpterminal vibe "<description>"`) - Natural language to shell command translation
-- **GPTDo** (`gpterminal gptdo` / `do "<request>"`) - Multi-step AI command execution, gated by a local deterministic safety policy
-- **Doctor** (`gpterminal doctor`) - Offline diagnostics for config and security posture, with stable `--json`
-- **Eval** (`gpterminal eval`) - Deterministic regression suite for the command-safety policy (`--json`, `--fixture`)
-- **Abort** (`gpterminal abort <session>`) - Remove a saved session's durable state so it can no longer be resumed
-- **GPTS2T** (`gpterminal s2t <audio-file>`) - Speech-to-text transcription and optional translation
-- **GPTT2S** (`gpterminal t2s "<text>"`) - Text-to-speech audio generation
-- **GPTRead** (`gpterminal read [file] [question...]`) - AI analysis for text files, images, PDFs, and piped text
-- **GPTImagine** (`gpterminal imagine "<prompt>"`) - Image generation with OpenAI image models
-- **Inline Suggest** (`gpterminal suggest` / `Ctrl+G`) - AI-powered inline command completion and correction
-- **Agent Mode** (`gpterminal agent "<objective>"`) - Autonomous AI agent that plans and executes multi-step tasks
-- **GPTCode** (`gpterminal code`) - Interactive AI coding assistant with project-aware context, slash commands, and session persistence
-- **Translate** (`gpterminal translate <file> <lang>`) - Translate source code between programming languages with idiomatic output
-- **AI Shell** (`gpterminal shell`) - AI-enhanced interactive shell with auto-fix on errors, `?` for questions, `!` for command generation
-- **Stats Dashboard** (`gpterminal stats`) - Usage statistics with per-command tracking and optional TUI dashboard
-- **Auto-Update** (`gpterminal update`) - Check for and install updates from GitHub Releases
-- **Custom Templates** (`gpterminal template`) - Define custom AI commands via YAML template files
-- **Web Search & Fetch** - Chat and agent can search the web (DuckDuckGo) and fetch URL content as tools
-- **MCP Support** - Connect Model Context Protocol servers to extend available tools in chat and agent, with automatic reconnect on server crash
-- **Multi-Provider** - Native support for OpenAI, Anthropic Claude, Google Gemini, and OpenClaw with provider-specific features (extended thinking, native tool use, server-side agents)
-- **OpenClaw Integration** - Connect to an OpenClaw server for autonomous AI agent execution with server-side tools, SSE streaming, and Bearer/password authentication
-- **Conversation Memory** (`gpterminal memory`) - Persistent memory across chat sessions so the AI remembers your project, preferences, and context
-- **Patch-Based Editing** - `edit_file` tool for targeted search-and-replace file edits with diff preview and approval (safer than full rewrites)
-- **Command Hooks** - Run custom shell commands before/after command execution via config
-- **Enhanced Pipe Mode** - All commands support stdin piping and disable colors when stdout is not a TTY
-- **System-Aware** - Detects OS, kernel, shell, CPU, memory, GPU for context-aware responses
+## Install
 
-## Installation
+### Release archives
 
-### Pre-built binaries
+Every release has one archive per system and a `SHA256SUMS` file:
 
-Pre-built binaries for Linux, macOS, and Windows are available on the [Releases](https://github.com/cycl0o0/GPTerminal/releases) page. Download the archive for your platform, extract it, and move the binary to a directory in your `PATH`:
+| System | Archive |
+| --- | --- |
+| Linux x86_64 | `gpterminal-linux-amd64.tar.gz` |
+| Linux arm64 | `gpterminal-linux-arm64.tar.gz` |
+| macOS Intel | `gpterminal-darwin-amd64.tar.gz` |
+| macOS Apple silicon | `gpterminal-darwin-arm64.tar.gz` |
+| Windows x86_64 | `gpterminal-windows-amd64.tar.gz` |
+| Windows arm64 | `gpterminal-windows-arm64.tar.gz` |
 
-```bash
-# Example for Linux amd64
+Linux (use the name of your archive):
+
+```sh
+curl -LO https://github.com/Cycl0o0/GPTerminal/releases/latest/download/gpterminal-linux-amd64.tar.gz
+curl -LO https://github.com/Cycl0o0/GPTerminal/releases/latest/download/SHA256SUMS
+sha256sum --ignore-missing -c SHA256SUMS
 tar xzf gpterminal-linux-amd64.tar.gz
-sudo mv gpterminal-linux-amd64 /usr/local/bin/gpterminal
+sudo install -m 755 gpterminal-linux-amd64 /usr/local/bin/gpterminal
 ```
 
-```bash
-# Example for macOS arm64 (Apple Silicon)
-tar xzf gpterminal-darwin-arm64.tar.gz
-sudo mv gpterminal-darwin-arm64 /usr/local/bin/gpterminal
-```
+macOS: the same, with `shasum -a 256 --ignore-missing -c SHA256SUMS` for the
+check. Without `sudo`, install into `~/.local/bin/gpterminal` and make sure that
+directory is on your `PATH`.
 
-```powershell
-# Example for Windows amd64 (PowerShell)
-tar xzf gpterminal-windows-amd64.tar.gz
-Move-Item gpterminal-windows-amd64.exe C:\Users\you\bin\gpterminal.exe
-```
+Windows (PowerShell): compare the output of
+`Get-FileHash gpterminal-windows-amd64.tar.gz` with the archive's line in
+`SHA256SUMS`, extract with `tar -xzf gpterminal-windows-amd64.tar.gz`, and move
+`gpterminal-windows-amd64.exe` to a directory on your `PATH` as
+`gpterminal.exe`.
 
-Or, if you prefer a user-local install without `sudo` (Linux/macOS):
+Already installed, 3.x included: `gpterminal update`. It checks the archive
+against the release's `SHA256SUMS`, keeps the previous program as
+`<name>.old`, and prints the `sudo` command to run when it cannot write to the
+install directory. `gpterminal update --check` only reports whether there is a
+newer release.
 
-```bash
-mkdir -p ~/.local/bin
-mv gpterminal-linux-amd64 ~/.local/bin/gpterminal
-```
+### From source
 
-Make sure `~/.local/bin` is in your `PATH`. Add this to your shell rc file if it isn't:
+Rust 1.95 or later:
 
-```bash
-# Bash (~/.bashrc) or Zsh (~/.zshrc)
-export PATH="$HOME/.local/bin:$PATH"
-
-# Fish (~/.config/fish/config.fish)
-fish_add_path ~/.local/bin
-```
-
-### Build from source
-
-```bash
-git clone https://github.com/cycl0o0/GPTerminal.git
+```sh
+git clone https://github.com/Cycl0o0/GPTerminal.git
 cd GPTerminal
-make build
-sudo make install
+cargo install --path crates/gpterminal --locked
 ```
 
-### Setup
+Or `make build && sudo make install`, which installs
+`/usr/local/bin/gpterminal` (set `PREFIX` for another place).
 
-1. Choose your AI provider and set an API key:
+## Set up
 
-```bash
-# OpenAI (default)
-gpterminal config set-provider openai
-gpterminal config set-key YOUR_OPENAI_API_KEY
-
-# Anthropic Claude
-gpterminal config set-provider anthropic
-gpterminal config set-anthropic-key YOUR_ANTHROPIC_API_KEY
-gpterminal config set-model claude-sonnet-4-20250514
-
-# Google Gemini
-gpterminal config set-provider gemini
-gpterminal config set-gemini-key YOUR_GEMINI_API_KEY
-gpterminal config set-model gemini-2.0-flash
-
-# OpenClaw (server-side AI agent)
-gpterminal config set-provider openclaw
-gpterminal config set-openclaw-url http://your-server:18789
-gpterminal config set-openclaw-token YOUR_TOKEN
-# Or use shared-password auth instead of token:
-gpterminal config set-openclaw-password YOUR_PASSWORD
-# Optionally set an agent name:
-gpterminal config set-openclaw-agent my-agent
-```
-
-Or run the interactive setup wizard:
-
-```bash
+```sh
 gpterminal setup
 ```
 
-2. Add shell integration to your rc file:
+Setup asks for the provider, the server, the credential (typed hidden and
+checked by listing the models), the model, and whether to add the shell
+integration to your startup file (the default is no). Esc goes back a step;
+nothing is saved before the last one.
 
-```bash
-# Bash (~/.bashrc)
-eval "$(gpterminal init bash)"
+The same with `config set`. A key left out of the command line is asked for
+without echoing it:
 
-# Zsh (~/.zshrc)
-eval "$(gpterminal init zsh)"
+```sh
+# OpenAI
+gpterminal config set provider openai
+gpterminal config set api_key
 
-# Fish (~/.config/fish/config.fish)
-eval (gpterminal init fish)
+# Anthropic
+gpterminal config set provider anthropic
+gpterminal config set anthropic_api_key
 
-# PowerShell ($PROFILE)
-gpterminal init powershell | Invoke-Expression
+# Google Gemini
+gpterminal config set provider gemini
+gpterminal config set gemini_api_key
+
+# OpenClaw gateway
+gpterminal config set provider openclaw
+gpterminal config set openclaw_url wss://gateway.example.com
+gpterminal config set openclaw_token        # or openclaw_password
+gpterminal config set openclaw_agent main   # optional
+
+# A local OpenAI-compatible server, such as Ollama: no key needed
+gpterminal config set provider openai
+gpterminal config set api_base_url http://localhost:11434/v1
+gpterminal config models                    # the models the server offers
+gpterminal config set model <id>
 ```
 
-### Using with Ollama (local models)
+Keys can also come from `OPENAI_API_KEY`, `ANTHROPIC_API_KEY` and
+`GEMINI_API_KEY`. With `model` unset, each provider uses its own default:
+`gpt-6.2-sol`, `claude-sonnet-5-5`, `gemini-4-hydrogen`. `model` is one setting
+for every provider, so after switching providers run
+`gpterminal config unset model` or set a model of the new one.
+`gpterminal config show` prints what is in effect and where each value comes
+from; `gpterminal doctor` checks that it works.
 
-GPTerminal supports any OpenAI-compatible API, including [Ollama](https://ollama.com). To use a local Ollama instance:
+### Shell integration
 
-```bash
-# Point GPTerminal to your Ollama server
-gpterminal config set-base-url http://localhost:11434/v1
+```sh
+eval "$(gpterminal init bash)"                      # in ~/.bashrc
+eval "$(gpterminal init zsh)"                       # in ~/.zshrc
+gpterminal init fish | source                       # in ~/.config/fish/config.fish
+gpterminal init powershell | Out-String | Invoke-Expression   # in $PROFILE
+```
 
-# Or use an environment variable
-export OPENAI_API_BASE_URL=http://localhost:11434/v1
+It defines short aliases (`gptchat`, `gptdo`, `vibe`, `risk`, `gptlearn` and
+others), `fuck`, which hands the last command and its exit status to
+`gpterminal fix`, and Ctrl+G, which completes or corrects the line being typed.
+In bash, Ctrl+G needs bash 4 or later: bash 3.2, the system bash of macOS,
+cannot hand the line to it, so it is not bound there.
+`gpterminal completion <shell>` prints a completion script.
 
-# No API key is required for Ollama
+## Use
+
+`gpterminal --help` lists the commands by group, and
+`gpterminal <command> --help` shows a command's options with examples
+(`gpterminal help suggest` for `suggest`, which reads everything after its
+name as the line to complete). The
+sections below follow the same groups and show only what is needed to start.
+
+### Ask
+
+**chat** opens a conversation, or answers once when given a question or piped
+input:
+
+```sh
 gpterminal chat
+gpterminal chat "summarize this stack trace"
+cat server.log | gpterminal chat "what are the recurring failures?"
 ```
 
-To switch back to OpenAI:
+On a terminal the conversation is full screen; `--inline` (or `tui: off`)
+keeps it in the scrollback instead. The assistant can read the working
+directory; anything that changes a file or runs a command follows the approval
+mode (`--approval`, see [Safety model](#safety-model)). An unnamed chat
+continues the last unnamed one; `--session <name>` keeps a named one.
 
-```bash
-gpterminal config set-base-url https://api.openai.com/v1
+In the conversation, chat and `code` alike: Enter sends, Alt+Enter or Ctrl+J
+starts a new line, Esc cancels the running turn and keeps what arrived, Ctrl+C
+cancels, then clears the input, then quits on a second press. PgUp and PgDn
+scroll, Ctrl+O shows what tools were given and returned, Ctrl+T shows the
+model's reasoning, Ctrl+S saves the session and Ctrl+N starts a new one. `@`
+completes paths. `/` opens the commands: `/help`, `/clear`, `/compact`,
+`/model`, `/effort`, `/approval`, `/tokens`, `/diff`, `/status`, `/undo` (puts
+back the files the assistant last wrote), `/add`, `/save`, `/copy`, `/mcp`,
+`/quit`. `/model` and `/effort` change the session only.
+
+**learn** (also `gptlearn`) teaches a command or a task with a short lesson
+written for this machine: the installed version of the tool, this system and
+this shell. Each step explains, shows an example and gives an exercise that
+you do in a scratch directory, and the lesson checks it:
+
+```text
+$ gpterminal learn tar
+using local docs: man tar · macOS 26.3 · zsh · brew
+
+Pack and unpack files with tar
+  You will put a directory into a compressed archive, list what is inside, and get it back out.
+
+Step 1 of 2 · Create an archive
+
+  -c creates an archive, -z compresses it with gzip, and -f names the file. -f takes the next word
+  as the name, so it comes last.
+
+  $ tar -czf notes.tar.gz notes/
+  notes/ packed into notes.tar.gz
+
+· the exercise is set up with
+  $ mkdir -p docs
+  $ printf 'hello\n' > docs/readme.txt
+· an attempt is checked with
+  $ tar -tzf backup.tar.gz | grep -q 'docs/readme.txt'
+  Run them in the practice directory?  yes
+
+Try it  Create a gzip archive named backup.tar.gz that holds the docs directory.
+        hint · skip · solution · ? ask a question · quit
+
+learn ❯ tar -czf docs backup.tar.gz
+tar: Failed to open 'docs'
+· exit status 1
+✗ not yet
+  `-f` takes the next word as the archive name, so put it right before backup.tar.gz.
+learn ❯ ? why -z
+
+  -z runs the archive through gzip, so the file is smaller. Leave it out and you get a plain .tar.
+
+learn ❯ tar -czf backup.tar.gz docs
+✓ correct
+· press enter for the next step
 ```
 
-## Usage
+At the `learn ❯` prompt, what you type runs in the practice directory, except
+the lesson's own words: `hint`, `skip`, `solution`, `back`, `quit` (or `exit`),
+and `?` followed by a question for the tutor. Commands that set up or check an
+exercise are shown and run only after you agree, and never when they would
+reach outside the practice directory or the safety policy blocks them. The
+directory is removed at the end unless you pass `--keep`.
 
-### Fix last command
+Lessons are saved in `~/.config/gpterminal/learn/`. `quit` keeps your place:
 
-```bash
-$ apt install neovim
-E: Could not open lock file - open (13: Permission denied)
+```text
+learn ❯ quit
+· progress saved; continue with `gpterminal learn --resume gzip`
+```
+
+`gpterminal learn --list` shows the saved lessons and their progress, and
+`gpterminal learn --resume` continues the latest unfinished one. `--level`
+(beginner, intermediate, advanced) and `--steps` shape the lesson;
+`--no-practice` prints it as a document.
+
+### Run commands
+
+**vibe** turns a description into one command, shows it with the policy's
+verdict and runs it once you agree. Into a pipe it only prints the command.
+
+```text
+$ gpterminal vibe "find files larger than 100 MB"
+  Lists files under the working directory larger than 100 MB.
+  $ find . -type f -size +100M
+  risk  allowed, read-only
+  Run it?  [Y] yes  [n] no  [e] edit  [?] explain
+```
+
+```sh
+cmd=$(gpterminal vibe "count lines of Rust code")
+```
+
+**run** does the same for a request, then offers a corrected command if the
+first one fails. It exits with the status of the command that ran.
+
+**fix** (`fuck` with the shell integration) repairs the last command that
+failed. It does not run the failed command again unless you agree or pass
+`--rerun`:
+
+```text
 $ fuck
-Last command: apt install neovim
-Suggested fix: sudo apt install neovim
-Execute? [Y/n]
+· last command, exit status 128
+  $ git push
+  risk  allowed
+  Run it again to see the error?  no
+  The branch had no upstream to push to.
+  $ git push --set-upstream origin main
+  risk  allowed
+  Run it?  [Y] yes  [n] no  [e] edit  [?] explain
 ```
 
-### Risk evaluation
+**gptdo** (also `do`) carries out a request as a sequence of commands and asks
+before each one: `y` runs it, `n` skips it and the model plans another way,
+`a` runs the allowed commands of this run without asking, `?` explains the
+command, `q` stops the run. `--session <name>` lets an interrupted run be
+resumed. `--json` asks nothing: it runs what the policy allows, leaves out
+what needs confirmation (unless `--yes` is given too) and prints a report.
 
-```bash
-$ gpterminal risk "rm -rf /"
-Risk Score: 10/10 [DANGER]
-Destroys the entire filesystem irreversibly
+```sh
+gpterminal gptdo "set up a Python virtualenv and install requests"
+gpterminal gptdo --json "list the five largest files" > report.json
 ```
 
-### Vibe mode
+**agent** works on an objective with tools (reading, searching, editing files,
+running commands) until it is done. `--plan` writes a plan and asks before
+doing anything, `--max-steps` caps the model calls (50 by default),
+`--session <name>` makes the run resumable.
 
-```bash
-$ gpterminal vibe "find all files bigger than 1GB"
-Command: find / -type f -size +1G 2>/dev/null
-[Y]es / [n]o / [e]dit:
+```sh
+gpterminal agent --plan --session migrate "move the config loader to serde"
 ```
 
-Use `--yes`/`-y` to auto-approve the generated command (useful in scripts and pipelines):
+**risk** shows what the local policy decides about a command and the model's
+advisory assessment of it. Nothing is run.
 
-```bash
-$ gpterminal vibe -y "list all docker containers"
+```text
+$ gpterminal risk rm -rf ./build
+Evaluating risk of: rm -rf ./build
+Policy: needs_confirm (recursive force delete: rm -rf ./build)
+
+Risk Score: 8/10 [DANGER]
+Deletes the build directory and everything in it, without asking.
+
+Risks:
+  • files cannot be recovered
+  • a wrong path deletes the wrong tree
 ```
 
-When stdout is not a TTY (e.g. piped), vibe prints only the raw command without executing.
+**suggest** completes or corrects a command line; it is what Ctrl+G calls.
 
-### Interactive chat
+**shell** starts `gptsh`, described next.
 
-```bash
-$ gpterminal chat
-$ gpterminal chat "summarize this error"
-$ cat server.log | gpterminal chat "what are the main failures?"
-$ gpterminal chat --session bugfix
-$ gpterminal resume bugfix
+### The shell: gptsh
+
+`gptsh` is a bash-compatible shell with the assistant at the prompt. It reads
+bash syntax, runs your scripts and startup files, keeps its own history, and
+can be your login shell. It is the same program as `gpterminal`, under another
+name.
+
+```text
+~/project main ❯ ? how do I list what is in a tar file
+tar -t lists an archive's members; add -v for sizes and dates.
+~/project main ❯ # pack the logs directory
+Packs the logs directory into logs.tar.gz.
+allowed
+~/project main ❯ tar -czf logs.tar.gz logs
+~/project main ❯ gti status
+gptsh: command not found: gti
+~/project main ❯ fix                                                                      ✗ 127  fix
+gti is a misspelling of git.
+allowed, read-only
+~/project main ❯ git status
 ```
 
-With no arguments, `chat` opens the full-screen TUI with markdown rendering and system context awareness. With a prompt and/or piped stdin, it runs in one-shot mode so you can use it in shell pipelines. Use `--session <name>` to save and resume a named conversation later with `gpterminal resume <name>`.
+- `? question` asks the model and shows the answer. `ai question` does the
+  same as a command, so it can be piped or redirected.
+- `# request` asks for one command and puts it on the prompt with the policy's
+  verdict. Nothing runs until you press Enter on it; you can edit it first.
+- Ctrl+G completes or corrects the line being typed.
+- `fix` repairs the last command that failed. After a failure, the
+  `shell_autofix` setting decides whether `fix` is suggested on the right of
+  the prompt (`hint`, the default), run at once (`auto`), or not mentioned
+  (`off`).
+- The guard: a line you type that the policy would never let a model run is
+  shown with the reason and runs only if you answer `y`. Turn it off with
+  `gpterminal config set shell_guard false`. It never applies to `-c`, scripts
+  or piped input.
 
-The chat assistant can also use local tools during a conversation to inspect files, list directories, search text, search the web, fetch web pages, stream responses, show thinking/tool status, run workspace commands directly from chat, and propose file writes with diff approval. Direct command execution in chat includes risk evaluation plus `yes` / `auto` / `no` approval, with auto-approve only available at or below a `7/10` risk threshold. File and path access is limited to the current working directory.
-
-The chat TUI now shows the active session in the header and supports:
-- `Ctrl+S` to save the current conversation into a named session
-- `Ctrl+N` to start a fresh chat
-- `Ctrl+X` to cancel the current AI response without closing the chat
-- typing `exit` to quit
-
-### GPTRun
-
-```bash
-$ gpterminal run "run the Go test suite"
+```text
+~/project main ❯ mkfs.ext4 /dev/sdz9
+! this line is one a model would never be allowed to run: disk-formatting command: mkfs.ext4
+  /dev/sdz9
+  Run it anyway?  no
 ```
 
-`gptrun` generates one concrete command, shows you the command and its risk, lets you approve or edit it, then executes it. If the command fails, it can ask the AI for one retry command. Use `--yes`/`-y` to auto-approve execution:
+Try it with `gpterminal shell`; `exit` (or `quit`) returns to your shell.
+`gpterminal shell -c 'command'` and `gpterminal shell script.sh` run like
+`bash -c` and `bash script.sh`.
 
-```bash
-$ gpterminal run -y "run the Go test suite"
+**As the login shell.** `gpterminal shell install` shows every command it will
+run, then asks `Make gptsh your login shell?`. With `<dir>` the directory your
+`PATH` finds `gpterminal` in, the commands are:
+
+```text
+  $ ln -sf <dir>/gpterminal <dir>/gptsh
+  $ sudo sh -c 'echo <dir>/gptsh >> /etc/shells'
+  $ chsh -s <dir>/gptsh
 ```
 
-### GPTEdit
+Before changing anything it starts `gptsh` once as a login shell with your
+startup files, and it stops if that fails. It records the shell it replaces in
+`~/.config/gpterminal/shell/state.json`, and writes
+`~/.config/gpterminal/shell/profile` and `shell/rc` from what your current
+shell exports and its aliases, leaving out names that look like credentials.
 
-```bash
-$ gpterminal edit ./README.md "add a short troubleshooting section for microphone mode"
+`gpterminal shell uninstall` undoes exactly what the install did and restores
+the previous login shell. `gpterminal shell status` reports the login shell,
+the link and the startup files in use. If `gptsh` cannot start at login, it
+becomes the shell it replaced (or `/bin/sh`), so you can still log in. From
+another terminal, `chsh -s /bin/zsh` (your previous shell) puts things back by
+hand.
+
+**Startup files.** A login shell reads `/etc/profile`, then the first of
+`~/.bash_profile`, `~/.bash_login`, `~/.profile`, then
+`~/.config/gpterminal/shell/profile`. An interactive shell reads
+`~/.config/gpterminal/shell/rc`, and `~/.bashrc` only if that file sources it.
+History is kept in `~/.config/gpterminal/shell/history`.
+
+**Limitations.** The interpreter is [brush](https://github.com/reubeno/brush),
+and it does not yet do everything bash does. Scripts with a `#!` line are not
+affected: the kernel runs them with their own interpreter. The main gaps:
+
+- A job started with `&` runs inside the shell: `$!` is empty and `kill %n`,
+  `fg` and `wait <pid>` do not work on it. Ctrl+Z followed by `bg` does work.
+- Signal traps such as `trap '...' INT` are never delivered. `EXIT`, `ERR` and
+  `DEBUG` traps work.
+- A subshell runs inside the same process: `umask` and `ulimit` set in
+  `( ... )` leak out, and `$BASHPID` equals `$$`.
+- `while :; do echo x; done | head -n 1` spins until interrupted instead of
+  ending on SIGPIPE.
+- A here-document larger than 64 KiB blocks the shell.
+- Missing: namerefs (`declare -n`), `select`, `coproc`, `exec {fd}>file`,
+  recursive `**`, `wait -n`, `disown`, `read -e`, `history -r` and
+  `printf '%(...)T'`. `${#s}` counts bytes, and a command substitution whose
+  output is not UTF-8 fails.
+- On Windows the shell is a preview: no job control and no `exec`.
+
+The complete list is in [crates/shell/README.md](crates/shell/README.md).
+
+### Code
+
+**code** opens a coding session in the current project, in the same interface
+as chat. The assistant is told about the repository, the build manifest and
+the project's instructions for assistants (the first of `AGENTS.md`,
+`CLAUDE.md`, `GPTERMINAL.md`, `.cursorrules`, `.windsurfrules`), reads and
+searches the code, proposes edits as diffs and runs commands, within the
+approval mode.
+
+```sh
+gpterminal code --session myproject
+gpterminal code --approval auto-edit --effort high
 ```
 
-`gptedit` edits one target text file at a time. It asks the AI for the full updated file content, shows a diff, and only writes after you approve it.
+The other commands work on one thing at a time:
 
-### GPTReview
-
-```bash
-$ gpterminal review ./internal/chatutil/runner.go
-$ gpterminal review
-$ gpterminal review --staged
+```sh
+gpterminal edit src/config.rs "read the port from the PORT variable"   # shows the diff, then asks
+gpterminal review                                  # the working tree's diff; --staged, or a file
+git diff main...feature | gpterminal review
+gpterminal commit --conventional --apply           # writes the message, asks, commits
+git commit -m "$(gpterminal commit)"
+gpterminal explain-diff --staged src/
+gpterminal translate utils.go rust --output utils.rs
 ```
 
-`gptreview` can review a single file, the current working tree diff, or the staged diff. It prioritizes bugs, regressions, risks, and missing tests.
+`review` never writes to disk, changes git or runs a command.
 
-### GPTCommit
+### Files and media
 
-```bash
-$ gpterminal commit
-$ gpterminal commit --conventional
-$ gpterminal commit --conventional --apply
+```sh
+gpterminal read ./server.log "summarize the main errors"
+gpterminal read ./diagram.png "describe this image"
+gpterminal read https://example.com/docs "summarize this page"
+cat server.log | gpterminal read "summarize the main failures"
+gpterminal imagine --n 2 --size 1536x1024 --output art/ a tidy desk seen from above
+gpterminal s2t interview.mp3 --format srt --output interview.srt
+gpterminal s2t --mic --output notes.txt
+gpterminal t2s --voice cedar --format wav --output hello.wav hello there
 ```
 
-`gptcommit` generates a commit message from the staged diff. Use `--apply` to run `git commit` with the generated message after approval.
+`read` takes text files, images and PDFs, and asks before following a
+redirect to another host on this machine or a private network. Images and
+speech use `api_key` and the `image_base_url`, `s2t_base_url`, `t2s_base_url`
+and `realtime_url` settings, whatever the chat provider is. `s2t --mic` records
+through a program it finds: `pw-record`, `parec`, `arecord`, `ffmpeg` or `sox`
+on Linux, `sox` or `ffmpeg` on macOS, `ffmpeg` on Windows; `--recorder` picks
+one.
 
-### GPTExplainDiff
+### Sessions and memory
 
-```bash
-$ gpterminal explain-diff
-$ gpterminal explain-diff --staged
+Chat, code, agent and gptdo runs given a `--session <name>` are saved, and so
+is the last unnamed chat.
+
+```sh
+gpterminal sessions                     # the saved sessions; --json for scripts
+gpterminal sessions show refactor-logging --markdown
+gpterminal resume                       # pick from a list
+gpterminal resume refactor-logging --export > session.json
+gpterminal abort refactor-logging       # delete it so it cannot be resumed
+gpterminal memory set editor I use neovim with the default keymap
+gpterminal stats                        # this month's usage and cost; --tui for the dashboard
 ```
 
-`gptexplaindiff` explains what changed in a git diff, why it matters, and likely side effects.
+What `memory` holds is given to chat, code and agent in every conversation.
 
-### GPTDo
+### Setup and maintenance
 
-```bash
-$ gpterminal gptdo "create a script called deploy.sh and make it executable"
-$ gpterminal do "create a script called deploy.sh and make it executable"   # alias
-$ gpterminal gptdo --yes "..."                                              # auto-approve non-denied
-$ gpterminal gptdo --json --yes "..."                                       # machine-readable run report
-$ gpterminal gptdo --session deploy-plan "..."
-$ gpterminal resume deploy-plan
-```
+`setup`, `config`, `doctor`, `init` and `completion` are described above.
 
-`gptdo` (alias `do`) asks the AI for a short ordered list of commands and runs them one at a time. **Authorization is decided by a local, deterministic policy — never by the AI.** Each command is classified as `allowed`, `needs_confirm`, or `denied`:
-
-- `denied` commands (e.g. `rm -rf /`, `curl … | sh`, writing to a block device) are **refused and never executed** — `--yes` cannot override this.
-- `needs_confirm` commands prompt before running (fail-closed: default is *no*).
-- `allowed` commands run after a simple confirmation, with an `[a]uto` option.
-
-`--yes`/`-y` auto-approves `allowed` and `needs_confirm` commands (handy in scripts) but still **cannot run a `denied` command**. An AI-provided risk score may also be shown, but it is advisory only. Command output is sent back to the AI so it can continue. Sessions are saved with `--session` (resume later), and rollback hints are shown when the AI proposes a practical undo.
-
-`--json` emits a stable, machine-readable run report to stdout (human output goes to stderr), for CI/automation. It is non-interactive: `allowed` commands run, `needs_confirm` requires `--yes`, `denied` never runs. Each command records its `decision`, `reasons`, whether it `ran`, the `exit_code` (omitted when not run), and redacted `output`:
-
-```json
-{
-  "schema_version": 1,
-  "request": "create deploy.sh and make it executable",
-  "cwd": "/repo",
-  "steps": [
-    { "index": 1, "proposed_commands": ["touch deploy.sh", "chmod +x deploy.sh"],
-      "commands": [
-        { "command": "touch deploy.sh", "decision": "allowed", "ran": true, "exit_code": 0 },
-        { "command": "chmod +x deploy.sh", "decision": "allowed", "ran": true, "exit_code": 0 }
-      ] }
-  ],
-  "completed": true,
-  "aborted": false
-}
-```
-
-### Doctor
-
-```bash
-$ gpterminal doctor
-$ gpterminal doctor --json
-```
-
-`doctor` runs offline health checks and reports the configuration and **security posture**: active provider and whether its credential is set (the value is never printed), model, config file, whether the central execution policy and secret redaction are enabled, the MCP allowlist status, and tool availability. It exits non-zero if a required check fails, and `--json` emits a stable, redacted document for scripting.
-
-### Eval
-
-```bash
-$ gpterminal eval
-$ gpterminal eval --json
-$ gpterminal eval --fixture cases.json
-```
-
-`eval` runs the deterministic command-safety policy against a fixture of commands and verifies each gets the expected decision (`allowed` / `needs_confirm` / `denied`). It uses no AI and no shell, exits non-zero on any mismatch, and doubles as a living spec / CI gate for the policy. The built-in suite covers dangerous patterns such as `rm -rf /`, `curl … | sh`, `cat .env`, and `chmod -R 777 .`. Supply your own cases with `--fixture` (a JSON array of `{name, command, expect}`).
-
-### GPTSessions
-
-```bash
-$ gpterminal sessions
-$ gpterminal sessions show bugfix
-$ gpterminal sessions rename bugfix bugfix-v2
-$ gpterminal sessions delete bugfix-v2
-```
-
-`gptsessions` lists saved chat and GPTDo sessions, shows details for one session, renames sessions, and deletes sessions you no longer need.
-
-Use `--markdown` to export a session as a readable markdown document:
-
-```bash
-$ gpterminal sessions show bugfix --markdown > bugfix.md
-```
-
-### GPTS2T
-
-```bash
-$ gpterminal s2t ./meeting.wav
-$ gpterminal s2t ./interview.m4a --translate
-$ gpterminal s2t ./lecture.mp3 --format srt --output ./lecture.srt
-$ gpterminal s2t --mic
-```
-
-`gpts2t` is available as a shell alias after running `gpterminal init <shell>`. The command uses OpenAI speech-to-text models to transcribe supported audio files (`mp3`, `mp4`, `mpeg`, `mpga`, `m4a`, `wav`, `webm`) up to 25 MB. Use `--translate` to translate speech into English instead of keeping the original language.
-
-**Disclaimer:** You are solely responsible for the use of this transcription feature. Ensure you have proper authorization and consent before recording or transcribing any audio. Do not use this tool to transcribe conversations without the knowledge and explicit consent of all parties involved.
-
-For live microphone transcription, use `gpterminal s2t --mic`. This streams 24 kHz mono PCM audio to OpenAI's Realtime API and prints incremental transcript updates until you press `Ctrl+C`. Use `--recorder` to force a backend and `--device` to target a specific source. Realtime mic mode currently supports text output only.
-
-**Platform-specific mic backends:**
-
-- **Linux**: prefers `pw-record`, then `parec`, then `arecord` (when ALSA exposes a real capture device), with `ffmpeg` (PulseAudio) as a final fallback
-- **macOS**: prefers `sox` (`brew install sox`), then `ffmpeg` (AVFoundation)
-- **Windows**: uses `ffmpeg` (DirectShow). You may need to specify `--device "Your Microphone Name"`
-
-### GPTT2S
-
-```bash
-$ gpterminal t2s "Deploy completed successfully."
-$ gpterminal t2s "Welcome to GPTerminal" --voice marin --format wav --output ./welcome.wav
-$ gpterminal t2s "Read this like a calm narrator" --instructions "Speak slowly and clearly."
-```
-
-`gptt2s` is available as a shell alias after running `gpterminal init <shell>`. The command uses OpenAI text-to-speech models and saves generated audio to disk. By default it writes `speech.mp3`, and you can choose the voice, response format, instructions, and output path with flags.
-
-### GPTRead
-
-```bash
-$ gpterminal read ./server.log "summarize the main errors"
-$ gpterminal read ./diagram.png "describe this image"
-$ gpterminal read ./contract.pdf "list the termination clauses"
-$ gpterminal read https://example.com/docs "summarize this page"
-$ cat server.log | gpterminal read "summarize the main errors"
-```
-
-`gptread` can analyze plain text files, supported images (`png`, `jpg`, `jpeg`, `gif`, `webp`), PDFs, remote URLs, and piped stdin text. For PDFs it tries local text extraction tools such as `pdftotext` or `mutool`.
-
-### Resume And Export
-
-```bash
-$ gpterminal resume my-chat-session
-$ gpterminal resume deploy-plan
-$ gpterminal resume deploy-plan --export
-$ gpterminal abort deploy-plan          # delete the saved session
-$ gpterminal abort deploy-plan --yes    # skip the confirmation prompt
-```
-
-`gpterminal resume <session>` resumes a named chat or GPTDo session. Use `--export` to print the saved session JSON. `gpterminal abort <session>` permanently removes a saved session's durable state so it can no longer be resumed (confirmation required unless `--yes`); it only deletes GPTerminal's own saved state and never executes commands or touches your files.
-
-### GPTImagine
-
-```bash
-$ gpterminal imagine "a retro-futuristic terminal cockpit at sunrise"
-$ gpterminal imagine "minimal icon set for a CLI tool" --n 3 --size 1024x1024 --output ./artifacts
-```
-
-`gptimagine` generates images with OpenAI image models and saves them to disk. You can choose the model, image size, image count, and output directory with flags.
-
-### Inline Suggest
-
-```bash
-$ gpterminal suggest "git staus"
-git status
-```
-
-Press `Ctrl+G` in your shell to trigger inline AI suggestion on the current command line buffer. The keybinding replaces your input with the completed or corrected command. Also available as the `gptsuggest` alias.
-
-### Agent Mode
-
-```bash
-$ gpterminal agent "find all TODO comments in the codebase and list them"
-$ gpterminal agent "create a hello world Python script" --session myagent
-$ gpterminal agent "refactor the logging module" --max-steps 30
-$ gpterminal resume myagent
-```
-
-`gptagent` launches an autonomous AI agent that plans and executes multi-step tasks. The agent uses available tools (read_file, list_directory, search_text, run_command, write_file, edit_file) to accomplish objectives. Commands with risk score above 7/10 require manual approval. Use `--session` to save progress and resume later. When MCP servers are configured, their tools are also available to the agent.
-
-### Translate
-
-```bash
-$ gpterminal translate main.py go
-$ gpterminal translate server.js typescript
-$ gpterminal translate utils.go rust --output utils.rs
-```
-
-`gpttranslate` translates source code from one programming language to another. The AI auto-detects the source language, produces idiomatic code in the target language (not line-by-line transliteration), and suggests an output filename. You can override the output path with `--output`. Supports Go, Python, JavaScript, TypeScript, Rust, Ruby, Java, C, C++, C#, Swift, Kotlin, PHP, Lua, Scala, Bash, Zig, Elixir, Haskell, OCaml, R, Dart, and more.
-
-### AI Shell
-
-```bash
-$ gpterminal shell
-```
-
-`gptshell` launches an AI-enhanced interactive shell that wraps your real shell. It shows a git-aware prompt and adds AI superpowers:
-
-| Prefix | Action |
-|--------|--------|
-| `?`    | Ask AI a question (e.g., `? how do I find large files`) |
-| `!`    | Generate a command from natural language (e.g., `! list docker containers by size`) |
-| *(none)* | Run normally — failed commands trigger automatic AI fix suggestions |
-
-Generated commands show a risk score before execution and support yes/no/edit responses. The shell tracks recent command history to give the AI context for better suggestions.
-
-### GPTCode
-
-```bash
-$ gpterminal code
-$ gpterminal code --session myproject
-$ gpterminal resume myproject
-```
-
-`gptcode` launches an interactive AI coding assistant inspired by Claude Code. It auto-detects your project context (git branch, file tree, manifest files) and provides a persistent REPL for building, debugging, and maintaining software.
-
-**Slash commands:**
-
-| Command | Description |
-|---------|-------------|
-| `/help` | Show available commands |
-| `/clear` | Clear conversation and start fresh |
-| `/compact` | Summarize conversation to reduce context |
-| `/diff` | Show git diff of project changes |
-| `/status` | Show git status |
-| `/undo` | Discard unstaged changes (with confirmation) |
-| `/quit` | Exit GPTCode |
-
-The assistant has full tool access (read_file, edit_file, write_file, run_command, search_text, web_search, fetch_url) with approval workflows for file writes and commands. Use `--session` to save and resume coding sessions.
-
-### Conversation Memory
-
-```bash
-$ gpterminal memory list              # List all saved memories
-$ gpterminal memory set lang Go       # Save a memory
-$ gpterminal memory delete lang       # Delete a memory
-$ gpterminal memory search project    # Search memories
-$ gpterminal memory clear             # Clear all memories
-```
-
-The AI can also save and delete memories automatically during chat and agent sessions using the `save_memory` and `delete_memory` tools. Saved memories are injected into future conversations so the AI remembers your project context, preferences, and key details across sessions.
-
-### Stats Dashboard
-
-```bash
-$ gpterminal stats
-$ gpterminal stats --tui
-```
-
-`gptstats` shows usage statistics including total cost, API calls, tokens used, per-command breakdowns, and daily cost trends. Use `--tui` for an interactive terminal dashboard.
-
-### Auto-Update
-
-```bash
-$ gpterminal update --check    # Check for updates without installing
-$ gpterminal update            # Download and install the latest version
-```
-
-Downloads pre-built binaries from GitHub Releases and replaces the current binary atomically.
-
-### Custom Templates
-
-```bash
-$ gpterminal template create explain    # Create a starter template
-$ gpterminal template list              # List available templates
-$ gpterminal explain "recursion"        # Use a custom template command
-```
-
-Define custom AI commands via YAML files in `~/.config/gpterminal/templates/`. Each template becomes a top-level command with configurable system prompt, input mode, variables, and streaming options.
-
-Example template (`~/.config/gpterminal/templates/explain.yaml`):
+**template** turns a prompt into a command of your own.
+`gpterminal template create explain` writes a starter file,
+`~/.config/gpterminal/templates/explain.yaml`, to edit:
 
 ```yaml
 name: explain
-description: "Explain a concept simply"
+description: "A custom template"
 system_prompt: |
-  You are a patient teacher. Explain the following concept.
-  Target audience: {{audience}}.
+  You are a helpful assistant.
+  Respond clearly and concisely.
 input_mode: args
 variables:
-  audience: "developers"
+  style: "concise"
 stream: true
 use_tools: false
 ```
 
-### MCP Support
+`gpterminal explain recursion` runs it; `gpterminal template run <name>` runs
+one whose name a built-in command takes, and `template list` marks those.
 
-GPTerminal supports the Model Context Protocol (MCP) for extending available tools. Configure MCP servers in `~/.config/gpterminal/config.yaml`:
+**eval** runs the safety policy against its regression suite, or against your
+own cases with `--fixture`. **serve** speaks to GUI clients (see
+[Scripting](#scripting)). **update** and **version** do what they say.
+
+## Safety model
+
+The model proposes; a local policy decides. Every command a model writes, in
+every command, the shell and the serve protocol included, is parsed and
+classified before anything happens:
+
+- `allowed`: may run. A line that provably only inspects state (`ls`,
+  `git status`, `find` without `-delete` or `-exec`, no redirection to a file)
+  is also `read-only`.
+- `needs_confirm`: runs only after you say yes, or with `--yes`.
+- `denied`: never runs, whatever the mode, `--yes` included. `rm -rf /`,
+  `curl ... | sh`, writes to a disk device, disk formatting, shutdown, fork
+  bombs.
+
+A line the policy cannot read is at least `needs_confirm`. Prompts take a
+single key, and Enter never approves a file write or a command that needs
+confirmation. End of input, a closed stdin, or no terminal to ask on answers
+no unless you passed `--yes`.
+
+The approval mode (`approval_mode`, or `--approval` on chat, code and agent)
+says what tools may do without asking:
+
+| Action | `plan` | `default` | `auto-edit` | `yolo` |
+| --- | --- | --- | --- | --- |
+| Read and search files, web search, fetch a public page | runs | runs | runs | runs |
+| Read-only command | runs | runs | runs | runs |
+| Other allowed command | refused | asks | asks | runs |
+| Command that needs confirmation | refused | asks (default no) | asks (default no) | runs |
+| Denied command | refused | refused | refused | refused |
+| Write or edit a file | refused | asks | runs | runs |
+| Write to `.git/`, `.env*`, shell startup files and similar | refused | asks | asks | runs |
+| Run code (`execute_code`) | refused | asks, showing the code | asks, showing the code | runs |
+| MCP tool its server marks read-only | runs | runs | runs | runs |
+| Other MCP tool | refused | asks | asks | runs |
+| Save or delete a memory | refused | asks | runs | runs |
+| Fetch from this machine or a private network | refused | asks, per host | asks, per host | runs |
+
+"Always" is offered only with a stated scope: allowed commands, file writes,
+one MCP tool. `--yes` turns "asks" into "runs" for one invocation and never
+touches `denied`.
+
+Also:
+
+- Secrets (API keys, tokens, private keys, credentials in URLs and
+  assignments) are masked before text is sent to a provider and in JSON output
+  and logs. What you see in your own terminal is not masked. A file write that
+  would put the mask into a file is refused.
+- File tools stay inside the working directory, after following links, and
+  never write through a link.
+- Commands a model runs stop after 120 seconds (`command_timeout`), with the
+  whole process tree; their output is capped at 60,000 characters.
+- Hooks run your own commands around each command and tool call (see
+  [Configuration](#configuration)).
+- `gpterminal doctor` checks the configuration and these switches;
+  `gpterminal eval` runs the policy's regression suite (243 cases).
+
+Environment switches:
+
+| Variable | Effect |
+| --- | --- |
+| `GPTERMINAL_EXEC_POLICY=0` | Commands that need confirmation run without it. Denied commands stay denied. `doctor` warns. |
+| `GPTERMINAL_REDACT=0` | Secrets reach the provider unmasked. `doctor` warns. |
+| `GPTERMINAL_MCP_ALLOWLIST` | Comma-separated commands MCP servers may be started with (also the `mcp_allowlist` setting). |
+| `GPTERMINAL_CONFIG_DIR` | Use another directory than `~/.config/gpterminal`. |
+| `NO_COLOR`, `CLICOLOR_FORCE=1` | No colour; colour even into a pipe. `--color` does the same per command. |
+
+`0`, `false`, `off` and `no` all switch the first two off.
+
+## Configuration
+
+Settings live in `~/.config/gpterminal/config.yaml` on every system (mode
+0600; `GPTERMINAL_CONFIG_DIR` moves the whole directory). A command-line
+option wins over the environment, which wins over the file.
+`gpterminal config list` shows every setting:
+
+| Key | Default | Environment | Meaning |
+| --- | --- | --- | --- |
+| `provider` | `openai` | `GPTERMINAL_PROVIDER` | `openai`, `anthropic`, `gemini` or `openclaw` |
+| `model` | by provider | `GPTERMINAL_MODEL`, `OPENAI_MODEL` | Chat model |
+| `temperature` | unset | | 0 to 2, sent only where the model accepts it |
+| `max_tokens` | unset | | Cap on visible output tokens per reply |
+| `effort` | `none` | `GPTERMINAL_EFFORT` | Reasoning effort: `none`, `minimal`, `low`, `medium`, `high`, `max` |
+| `approval_mode` | `default` | `GPTERMINAL_APPROVAL_MODE` | `plan`, `default`, `auto-edit`, `yolo` |
+| `theme` | `auto` | `GPTERMINAL_THEME` | Terminal background the colours are tuned for: `auto`, `dark`, `light` |
+| `tui` | `auto` | `GPTERMINAL_TUI` | Full-screen interface for chat and code: `auto`, `on`, `off` |
+| `max_tool_rounds` | `0` | `GPTERMINAL_MAX_TOOL_ROUNDS` | Tool rounds per turn (0 = 200) |
+| `auto_compact` | `false` | | Summarise the conversation when the context window fills up |
+| `cost_limit` | `0` | | Monthly cost limit in USD (0 = none) |
+| `warn_threshold` | `80` | | Warn at this percentage of the cost limit |
+| `api_base_url` | `https://api.openai.com/v1` | `OPENAI_API_BASE_URL` | OpenAI or OpenAI-compatible API |
+| `api_key` | | `OPENAI_API_KEY` | OpenAI API key |
+| `anthropic_api_key` | | `ANTHROPIC_API_KEY` | Anthropic API key |
+| `gemini_api_key` | | `GEMINI_API_KEY` | Gemini API key |
+| `image_model` | `gpt-image-2.6-flare` | | Image generation model |
+| `image_size` | `1024x1024` | | Image size |
+| `anthropic_base_url` | | `ANTHROPIC_BASE_URL` | Anthropic API or a compatible gateway |
+| `gemini_base_url` | | `GEMINI_BASE_URL` | Gemini API |
+| `openai_api` | `auto` | | `responses`, `chat`, or `auto` (Responses for api.openai.com, Chat Completions elsewhere) |
+| `image_base_url` | `api_base_url` | | Image generation endpoint |
+| `s2t_model` | `gpt-transcribe` | | Speech-to-text model |
+| `s2t_base_url` | `api_base_url` | | Speech-to-text endpoint |
+| `t2s_model` | `gpt-4o-mini-tts` | | Text-to-speech model |
+| `t2s_voice` | `marin` | | Text-to-speech voice |
+| `t2s_base_url` | `api_base_url` | | Text-to-speech endpoint |
+| `realtime_model` | `gpt-live-transcribe` | | Live transcription model |
+| `realtime_url` | from `api_base_url` | | WebSocket URL for live transcription |
+| `openclaw_url` | | `OPENCLAW_URL` | OpenClaw gateway URL |
+| `openclaw_token` | | `OPENCLAW_TOKEN` | OpenClaw gateway token |
+| `openclaw_agent` | | `OPENCLAW_AGENT` | OpenClaw agent name |
+| `openclaw_password` | | `OPENCLAW_PASSWORD` | OpenClaw password |
+| `command_timeout` | `120` | | Seconds a command run for the model may take (0 = no limit) |
+| `mouse` | `true` | | Scroll the full-screen interface with the mouse wheel |
+| `shell_guard` | `true` | | Ask before gptsh runs a typed command the policy would deny |
+| `shell_autofix` | `hint` | | What gptsh does when a command fails: `off`, `hint`, `auto` |
+| `mcp_allowlist` | | `GPTERMINAL_MCP_ALLOWLIST` | Commands MCP servers may be started with (empty = any) |
+| `mcp_servers` | | | MCP servers to start |
+| `hooks` | | | Commands to run around commands and tools |
+| `model_prices` | | | Prices per million tokens for models missing from the built-in table |
+
+`ANTHROPIC_AUTH_TOKEN` is sent as a bearer token to Anthropic or a gateway in
+front of it.
+
+Files in `~/.config/gpterminal`: `config.yaml`, `sessions/`, `memory.json`,
+`usage.json`, `templates/`, `learn/`, `shell/` (gptsh's rc, profile and
+history), `chat_history.json` (the unnamed chat), `history_chat` and
+`history_code` (input history), `logs/` (MCP servers' error output) and
+`system.json` (a cache of system details, refreshed daily).
+
+**MCP servers** give chat, code and agent more tools:
 
 ```yaml
 mcp_servers:
   filesystem:
     command: npx
-    args: ["-y", "@modelcontextprotocol/server-filesystem", "/home"]
+    args: ["-y", "@modelcontextprotocol/server-filesystem", "/tmp"]
+    timeout: 60          # seconds per call; 120 when left out
   github:
     command: npx
     args: ["-y", "@modelcontextprotocol/server-github"]
     env:
       GITHUB_TOKEN: "ghp_..."
+mcp_allowlist: [npx, uvx]
 ```
 
-MCP tools are automatically available in `chat` and `agent` commands. If an MCP server crashes mid-session, GPTerminal will automatically reconnect and retry the failed call.
-
-### Command Hooks
-
-Configure shell commands that run before or after command execution in `~/.config/gpterminal/config.yaml`:
+**Hooks** run around every command a model issues (`pre_command`,
+`post_command`) and every tool call (`pre_tool`, `post_tool`), in the
+command's directory, for at most 30 seconds. They cannot block anything; a
+failing hook is reported.
 
 ```yaml
 hooks:
   pre_command:
-    - command: "echo 'running: $GPT_COMMAND'"
+    - command: 'echo "running: $GPT_COMMAND" >> ~/gpt-commands.log'
   post_command:
-    - command: "echo 'done: exit $GPT_EXIT_CODE'"
+    - command: 'echo "done: exit $GPT_EXIT_CODE in $GPT_DURATION_MS ms" >> ~/gpt-commands.log'
 ```
 
-Available environment variables: `GPT_COMMAND`, `GPT_WORK_DIR`, `GPT_EXIT_CODE` (post only), `GPT_EVENT`.
+Hooks get `GPT_EVENT`, `GPT_COMMAND`, `GPT_WORK_DIR`, `GPT_TOOL` (tool hooks),
+and after the command `GPT_EXIT_CODE` and `GPT_DURATION_MS`.
 
-### Enhanced Pipe Mode
+**Templates** are YAML files in `~/.config/gpterminal/templates/` (see
+[template](#setup-and-maintenance)).
 
-All commands now support stdin piping:
+## Scripting
 
-```bash
-$ git diff | gpterminal review           # Review piped diff
-$ git diff | gpterminal explain-diff     # Explain piped diff
-$ echo "rm -rf /" | gpterminal risk      # Evaluate piped command risk
-$ echo "list files" | gpterminal vibe    # Pipe description to vibe
-$ gpterminal risk "rm -rf /" | cat       # Plain output when piped
+Results go to standard output; progress, prompts and diagnostics go to
+standard error. Into a pipe there is no colour, no spinner and no prompt, and
+`--json` output is the only thing on standard output.
+
+`--json` is available on `doctor`, `eval`, `gptdo`, `risk`, `sessions` (the
+list), `sessions show`, `stats`, `config list` and `update --check`, and
+`resume --export` prints a session as JSON. Credentials are masked in all of
+them. `s2t --format json` prints the transcript as the server's JSON.
+
+```text
+$ gpterminal risk --json rm -rf ./build
+{
+  "command": "rm -rf ./build",
+  "policy": {
+    "decision": "needs_confirm",
+    "reasons": [
+      "recursive force delete: rm -rf ./build"
+    ]
+  },
+  "risk": {
+    "score": 8,
+    "level": "danger",
+    "summary": "Deletes the build directory and everything in it, without asking.",
+    "risks": [
+      "files cannot be recovered",
+      "a wrong path deletes the wrong tree"
+    ]
+  }
+}
 ```
 
-Colors and spinners are automatically stripped when stdout is not a TTY.
+Exit status:
 
-### Security & Safety
+| Status | Meaning |
+| --- | --- |
+| 0 | Success |
+| 1 | Failure, a declined confirmation, or `q` in a multi-step run |
+| 2 | Usage error: unknown command or option, missing argument |
+| 130 | Interrupted with Ctrl+C (128 + the signal number for other signals) |
+| the command's | `run`, `vibe` and `fix` exit with the status of the command they ran |
 
-GPTerminal treats the AI as an untrusted advisor: the AI may *propose* a command, but only a **local, deterministic policy** may *authorize* running it. Commands are parsed (not just string-matched) and classified as `allowed`, `needs_confirm`, or `denied`. A `denied` command — e.g. `rm -rf /`, `curl … | sh`, writing to a block device, fork bombs — is never executed, and `--yes` cannot override it. Unknown or ambiguous input fails closed (confirmation required).
+`doctor` exits 1 when a required check fails (warnings do not count); `eval`
+exits 1 when a case fails and 2 when the fixture cannot be used; `gptdo --json`
+exits 1 when the run was aborted or a command failed.
 
-Additional safeguards:
+Piped input is read as context by `chat`, `read`, `review`, `explain-diff`,
+`risk`, `vibe` and templates; a file or a question given on the command line
+wins. Text that starts with a dash needs `--` before it
+(`gpterminal vibe -- -n ...`), except after `risk` and `suggest`, which take
+the rest of the line as it is.
 
-- **Secret redaction** — API keys, tokens, JWTs, private-key blocks, and secret-named values are masked before any text is sent to an AI provider (and in logs/JSON output).
-- **MCP allowlist** — when configured, only approved MCP server commands may launch.
-- **Read-only `review`** — `gpterminal review` never writes to disk, mutates git, or runs commands.
+`gpterminal serve` runs the agent for a GUI client: newline-delimited JSON
+over standard input and output, with requests for prompts, approvals,
+cancellation, settings and sessions. `gpterminal serve --help` lists every
+request and event.
 
-Environment toggles (all default to the safe setting):
-
-| Variable | Default | Effect when set to `0`/`off` |
-| --- | --- | --- |
-| `GPTERMINAL_EXEC_POLICY` | on | Disables the central command policy (commands bypass classification) |
-| `GPTERMINAL_REDACT` | on | Disables secret redaction before AI requests |
-| `GPTERMINAL_MCP_ALLOWLIST` | unset | When set (comma-separated commands), restricts which MCP servers may start |
-
-Run `gpterminal doctor` to see the current security posture, and `gpterminal eval` to verify the policy.
-
-### Shell Completions
-
-Generate tab-completion scripts for your shell:
-
-```bash
-# Bash
-gpterminal completion bash > /etc/bash_completion.d/gpterminal
-
-# Zsh
-gpterminal completion zsh > "${fpath[1]}/_gpterminal"
-
-# Fish
-gpterminal completion fish > ~/.config/fish/completions/gpterminal.fish
-
-# PowerShell
-gpterminal completion powershell | Out-String | Invoke-Expression
+```text
+$ printf '{"type":"ping","request_id":"1"}\n' | gpterminal serve
+{"type":"ready","schema_version":1,"version":"4.0.0"}
+{"type":"pong","request_id":"1"}
 ```
 
-### Cost Tracking
+## Upgrading from 3.x
 
-View daily or weekly API cost breakdowns:
+Carried over as they are: `config.yaml` (unknown keys are kept, and a
+`config.yml` is read when there is no `config.yaml`), saved sessions,
+`memory.json`, `usage.json`, templates, and the `gpterminal init` lines in your
+startup files. Completion scripts installed by 3.x keep working until you
+regenerate them. Sessions written by 4.0 stay readable by 3.x.
 
-```bash
-$ gpterminal config usage           # monthly summary
-$ gpterminal config usage --daily   # per-day breakdown
-$ gpterminal config usage --weekly  # per-week breakdown
-```
+What can surprise you:
 
-### Configuration
+- Without a terminal, end of input or a closed stdin answers no. Pass `--yes`
+  where a script relied on 3.x taking that as yes.
+- `GPTERMINAL_EXEC_POLICY=0` no longer switches the policy off; denied
+  commands stay denied.
+- `run`, `vibe` and `fix` exit with the status of the command they ran;
+  declining exits 1; `gptdo --json` exits 1 when the run was aborted or a
+  command failed; usage errors exit 2.
+- In gptsh, `#` asks for a command (3.x used `!`, which is shell syntax).
+- `model` now defaults by provider, and `temperature` and `max_tokens` are
+  unset by default. Values in your `config.yaml` are kept.
+- MCP tools and memory changes ask in `default` mode, like file writes.
+- `/revert` is now `/undo`, which puts back the files from snapshots taken
+  before each write instead of running `git checkout`.
+- A switch given as `--flag=false` is off, but still counts as given where two
+  options conflict.
 
-```bash
-gpterminal config set-provider <provider>    # Set provider (openai, anthropic, gemini, openclaw)
-gpterminal config set-key <key>              # Save OpenAI API key
-gpterminal config set-anthropic-key <key>    # Save Anthropic API key
-gpterminal config set-gemini-key <key>       # Save Gemini API key
-gpterminal config set-base-url <url>         # Save API base URL (e.g. Ollama)
-gpterminal config show                       # Show current config (with validation warnings)
-```
-
-Config is stored at `~/.config/gpterminal/config.yaml`.
-
-## Configuration Options
-
-| Key | Default | Env Variable | Description |
-|-----|---------|-------------|-------------|
-| `provider` | `openai` | `GPTERMINAL_PROVIDER` | AI provider: `openai`, `anthropic`, `gemini`, or `openclaw` |
-| `api_key` | - | `OPENAI_API_KEY` | OpenAI API key |
-| `anthropic_api_key` | - | `ANTHROPIC_API_KEY` | Anthropic API key |
-| `gemini_api_key` | - | `GEMINI_API_KEY` | Google Gemini API key |
-| `api_base_url` | `https://api.openai.com/v1` | `OPENAI_API_BASE_URL` | API base URL (Ollama, etc.) |
-| `model` | `gpt-4o-mini` | `OPENAI_MODEL` | Model to use |
-| `temperature` | `0.7` | - | Response creativity |
-| `max_tokens` | `2048` | - | Max response length |
-| `openclaw_url` | - | `OPENCLAW_URL` | OpenClaw Gateway URL |
-| `openclaw_token` | - | `OPENCLAW_TOKEN` | OpenClaw Bearer token |
-| `openclaw_agent` | - | `OPENCLAW_AGENT` | OpenClaw agent name |
-| `openclaw_password` | - | `OPENCLAW_PASSWORD` | OpenClaw shared password (Bearer auth fallback) |
-| `mcp_servers` | - | - | MCP server configurations (see MCP Support) |
+The full list is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Author
 
@@ -662,4 +756,4 @@ Made by [@Cycl0o0](https://github.com/cycl0o0)
 
 ## License
 
-This project is licensed under the GNU Affero General Public License v3.0 - see the [LICENSE](LICENSE) file for details.
+GNU Affero General Public License v3.0; see [LICENSE](LICENSE).

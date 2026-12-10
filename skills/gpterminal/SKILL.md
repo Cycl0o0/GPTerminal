@@ -1,30 +1,44 @@
 # GPTerminal — OpenClaw Skill
 
-GPTerminal is an AI-powered terminal assistant. When deployed as an OpenClaw
-skill, it exposes CLI subcommands that the agent can invoke to interact with
-the user's local environment.
+GPTerminal is an AI assistant for the terminal. Deployed as an OpenClaw skill,
+it gives the agent commands it can run on the user's machine. Every command a
+model proposes through GPTerminal is checked by GPTerminal's local safety
+policy first, and a command the policy denies never runs.
 
 ## Available Commands
 
-| Command | Description |
-|---------|-------------|
-| `gpterminal chat "<prompt>"` | One-shot AI chat with optional piped stdin |
-| `gpterminal do "<instruction>"` | Execute a natural-language command |
-| `gpterminal fix` | Fix the last failed shell command |
-| `gpterminal review [path]` | AI code review of a file or git diff |
-| `gpterminal risk "<command>"` | Risk-score a shell command before running it |
-| `gpterminal commit` | Generate a conventional commit message from staged changes |
-| `gpterminal code` | Interactive coding assistant (GPTCode) |
-| `gpterminal vibe "<prompt>"` | Autonomous agent — plans and executes multi-step tasks |
-| `gpterminal suggest` | Suggest the next command based on shell history |
+These work without a terminal, which is how an agent runs them:
+
+| Command | What it does |
+|---------|--------------|
+| `gpterminal chat "<question>"` | Answers once; piped input is added as context: `cat file \| gpterminal chat "summarize"` |
+| `gpterminal vibe "<description>"` | Prints one shell command for the description; with `--yes` it also runs it, unless the policy denies it |
+| `gpterminal gptdo --json "<request>"` | Carries out a request as a sequence of commands (also `do`) and prints a JSON report; without `--yes` it runs only the commands the policy allows |
+| `gpterminal risk --json <command>` | The policy's decision (`allowed`, `needs_confirm`, `denied`) with its reasons, and the model's advisory assessment; nothing is run |
+| `gpterminal review [file]` | Reviews the working tree's git diff, `--staged`, a file, or a piped diff; never writes or runs anything |
+| `gpterminal explain-diff [path...]` | Explains the git diff in plain language |
+| `gpterminal commit [--conventional]` | Prints a commit message for the staged changes |
+| `gpterminal read <file or url> "<question>"` | Answers a question about a text file, an image, a PDF or a web page |
+| `gpterminal suggest <command line>` | Prints the command line completed or corrected |
+| `gpterminal doctor --json` | Checks the configuration and the safety switches |
+
+`gpterminal code`, `chat` without a question, `learn`, `shell` and `setup`
+are interactive and need a terminal.
 
 ## Usage Notes
 
-- All commands respect the current working directory.
-- `chat` and `do` accept piped stdin: `cat file | gpterminal chat "summarize"`.
-- `review` with no arguments reviews the current git diff.
-- `vibe` runs autonomously and may execute commands — use with caution.
-- Configuration is stored in `~/.config/gpterminal/config.yaml`.
+- Commands work in the current directory.
+- Without a terminal, every confirmation is answered no unless `--yes` is
+  given; `--yes` never runs a denied command.
+- Results go to standard output; progress and errors go to standard error.
+  With `--json`, the JSON document is the only thing on standard output.
+- Exit status: 0 success, 1 failure or a declined confirmation, 2 usage error.
+  `vibe --yes` exits with the status of the command it ran; `gptdo --json`
+  exits 1 when the run was aborted or a command failed; `doctor` exits 1 when a
+  required check fails.
+- Configuration is stored in `~/.config/gpterminal/config.yaml`
+  (`GPTERMINAL_CONFIG_DIR` moves it); `gpterminal config show` prints what is
+  in effect.
 
 ## Deployment
 
