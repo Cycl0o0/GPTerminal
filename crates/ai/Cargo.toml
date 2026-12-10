@@ -1,0 +1,49 @@
+[package]
+name = "gpterminal-ai"
+description = "Message model, provider clients and media endpoints for GPTerminal"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[features]
+# The scripted provider used by tests of every higher crate.
+test-util = []
+
+[dependencies]
+async-trait.workspace = true
+base64.workspace = true
+bytes.workspace = true
+futures-util = { workspace = true, features = ["sink"] }
+gpterminal-core.workspace = true
+reqwest = { workspace = true, features = ["json", "multipart", "stream"] }
+serde.workspace = true
+# `raw_value` lets the OpenClaw client hand on the arguments and results of
+# the gateway's tools exactly as they were sent, not parsed and printed anew.
+serde_json = { workspace = true, features = ["raw_value"] }
+thiserror.workspace = true
+tokio = { workspace = true, features = ["macros", "net", "rt", "sync", "time"] }
+tokio-util.workspace = true
+url.workspace = true
+
+# The WebSocket TLS choice mirrors gpterminal-core::http, and is applied by
+# `websocket::tls_connector`. Off Windows it is rustls without any of the
+# public `rustls-tls-*` features: each of those brings a root store and the
+# default crypto provider, where this project uses the ring provider and the
+# platform's certificate verifier. `__rustls-tls` is the feature those public
+# ones are built on, and the only one that enables rustls alone.
+[target.'cfg(windows)'.dependencies]
+tokio-tungstenite = { workspace = true, features = ["native-tls"] }
+
+[target.'cfg(not(windows))'.dependencies]
+tokio-tungstenite = { workspace = true, features = ["__rustls-tls"] }
+
+[dev-dependencies]
+gpterminal-core = { workspace = true, features = ["test-util"] }
+tempfile.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread"] }
+wiremock.workspace = true
+
+[lints]
+workspace = true

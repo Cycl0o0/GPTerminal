@@ -1,16 +1,26 @@
-# Binaries / build artifacts
-GPTerminal
-gpterminal
-dist/
-*.exe
-*.test
+# Build output
+/target
 
-# IDE
+# A program binary built or copied into the repository root
+/GPTerminal
+/gpterminal
+
+# Editor and assistant configuration: each developer's own
 .idea/
 .vscode/
 *.swp
 *.swo
 *~
+.claude/
+.kiro/
+.code-review-graph/
+.cursorrules
+.windsurfrules
+.mcp.json
+.opencode.json
+CLAUDE.md
+AGENTS.md
+GEMINI.md
 
 # OS
 .DS_Store
@@ -22,25 +32,7 @@ config.yaml
 .env.*
 !.env.example
 
-# Chat history
+# GPTerminal's own state, should it be copied here
 chat_history.json
-
-# Memory store
 memory.json
-
-# Usage tracking
 usage.json
-
-# Go
-vendor/
-
-# Code review
-.code-review-graph/
-
-# Local agent/plugin caches
-.claude/council-cache/
-
-# AI agent instructions
-CLAUDE.md
-AGENTS.md
-GEMINI.md

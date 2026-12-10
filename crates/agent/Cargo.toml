@@ -1,0 +1,40 @@
+[package]
+name = "gpterminal-agent"
+description = "Tool loop, tools, approval modes and the MCP client for GPTerminal"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+async-trait.workspace = true
+encoding_rs.workspace = true
+futures-util.workspace = true
+globset.workspace = true
+gpterminal-ai.workspace = true
+gpterminal-core.workspace = true
+gpterminal-exec.workspace = true
+# Driven directly so that parsing a page can be given up.
+html5ever.workspace = true
+ignore.workspace = true
+regex.workspace = true
+# The web tools hold HTTP clients and give one of them a resolver of their own.
+reqwest.workspace = true
+scraper.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["fs", "io-util", "macros", "net", "rt", "sync", "time"] }
+tokio-util.workspace = true
+url.workspace = true
+
+[dev-dependencies]
+gpterminal-ai = { workspace = true, features = ["test-util"] }
+gpterminal-core = { workspace = true, features = ["test-util"] }
+tokio = { workspace = true, features = ["rt-multi-thread"] }
+wiremock.workspace = true
+
+[lints]
+workspace = true

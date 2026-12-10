@@ -1,0 +1,26 @@
+[package]
+name = "gpterminal-ui"
+description = "Terminal capabilities, styles and inline components for GPTerminal"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[features]
+# A terminal that writes into memory and reads scripted keys, for the tests
+# of the crates that print through this one.
+test-util = []
+
+[dependencies]
+crossterm.workspace = true
+nu-ansi-term.workspace = true
+gpterminal-core.workspace = true
+pulldown-cmark.workspace = true
+ratatui.workspace = true
+similar.workspace = true
+syntect.workspace = true
+unicode-width.workspace = true
+
+[lints]
+workspace = true

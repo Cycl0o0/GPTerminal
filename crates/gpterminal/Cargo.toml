@@ -1,0 +1,86 @@
+[package]
+name = "gpterminal"
+description = "AI-powered terminal assistant"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+name = "gpterminal"
+
+[[bin]]
+name = "gpterminal"
+path = "src/main.rs"
+# `main.rs` only calls into the library; a test binary for it would link the
+# whole program once more to run nothing.
+test = false
+
+[dependencies]
+anyhow.workspace = true
+# Front ends implement the tool layer's approver.
+async-trait.workspace = true
+# The audio the media endpoints take.
+bytes.workspace = true
+# `string`: templates become commands whose names and options are known only
+# once their files have been read.
+clap = { workspace = true, features = ["string"] }
+clap_complete.workspace = true
+# Key presses while a turn runs (cancel) and at prompts of our own.
+crossterm.workspace = true
+# `read <url>`: the charset a page is served in.
+encoding_rs.workspace = true
+flate2.workspace = true
+futures-util.workspace = true
+gpterminal-agent.workspace = true
+gpterminal-ai.workspace = true
+gpterminal-core.workspace = true
+gpterminal-exec.workspace = true
+gpterminal-shell.workspace = true
+gpterminal-tui.workspace = true
+gpterminal-ui.workspace = true
+# Styled text is ratatui text; the inline front end, learn and the media
+# commands compose lines of their own from spans.
+ratatui.workspace = true
+reedline.workspace = true
+# The shared HTTP client's type: the release lookup and download of `update`,
+# and `read <url>`.
+reqwest.workspace = true
+# `read <url>`: the text of an HTML page.
+scraper.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+serde_yaml_ng.workspace = true
+sha2.workspace = true
+tar.workspace = true
+tempfile.workspace = true
+tokio = { workspace = true, features = ["macros", "rt-multi-thread", "signal", "sync", "time"] }
+# The cancellation token every long operation of the lower crates takes.
+tokio-util.workspace = true
+
+[target.'cfg(unix)'.dependencies]
+# The inline front end hears Esc while a turn runs: that takes the terminal
+# out of line mode without taking its signals or its output processing away,
+# which crossterm's raw mode does.
+nix = { workspace = true, features = ["process", "term"] }
+
+[dev-dependencies]
+assert_cmd.workspace = true
+# Images and audio as the media tests' stand-in providers encode them.
+base64.workspace = true
+gpterminal-ai = { workspace = true, features = ["test-util"] }
+gpterminal-core = { workspace = true, features = ["test-util"] }
+gpterminal-ui = { workspace = true, features = ["test-util"] }
+# The signal tests read the standard error of the binary they started.
+tokio = { workspace = true, features = ["io-util"] }
+# A stand-in for the Realtime API in the speech tests.
+tokio-tungstenite.workspace = true
+wiremock.workspace = true
+
+[target.'cfg(unix)'.dev-dependencies]
+# The shell's AI at the prompt is tried on a pseudo-terminal.
+portable-pty.workspace = true
+
+[lints]
+workspace = true

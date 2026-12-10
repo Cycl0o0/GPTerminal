@@ -1,0 +1,17 @@
+# Security invariant: only gpterminal-exec starts processes (see
+# exec/tests/single_spawn_site.rs). Clippy resolves these paths, so a glob
+# import or an alias does not get around them. crates/exec has a clippy.toml
+# of its own, which is what exempts it.
+disallowed-types = [
+    { path = "std::process::Command", reason = "start processes through gpterminal_exec::process" },
+    { path = "tokio::process::Command", reason = "start processes through gpterminal_exec::process", allow-invalid = true },
+    { path = "process_wrap::tokio::CommandWrap", reason = "start processes through gpterminal_exec::process", allow-invalid = true },
+]
+disallowed-methods = [
+    { path = "nix::unistd::fork", reason = "start processes through gpterminal_exec::process", allow-invalid = true },
+    { path = "nix::unistd::execv", reason = "start processes through gpterminal_exec::process", allow-invalid = true },
+    { path = "nix::unistd::execve", reason = "start processes through gpterminal_exec::process", allow-invalid = true },
+    { path = "nix::unistd::execvp", reason = "start processes through gpterminal_exec::process", allow-invalid = true },
+    { path = "nix::unistd::execvpe", reason = "start processes through gpterminal_exec::process", allow-invalid = true },
+    { path = "nix::unistd::fexecve", reason = "start processes through gpterminal_exec::process", allow-invalid = true },
+]

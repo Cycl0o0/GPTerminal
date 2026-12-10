@@ -1,0 +1,42 @@
+[package]
+name = "gpterminal-core"
+description = "Paths, settings, redaction, state stores and the shared HTTP client for GPTerminal"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[features]
+# Clients that ignore the proxies of the environment, for mock servers on
+# this machine, and paths and clocks fixed for tests of higher crates.
+test-util = []
+
+[dependencies]
+gpterminal-exec.workspace = true
+jiff.workspace = true
+regex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+serde_yaml_ng.workspace = true
+similar.workspace = true
+tempfile.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["sync", "time"] }
+unicode-width.workspace = true
+
+# No C toolchain on Windows: the platform TLS stack there, rustls with the ring
+# provider and the platform certificate verifier everywhere else.
+[target.'cfg(windows)'.dependencies]
+reqwest = { workspace = true, features = ["native-tls"] }
+
+[target.'cfg(not(windows))'.dependencies]
+reqwest = { workspace = true, features = ["rustls-no-provider"] }
+rustls.workspace = true
+rustls-platform-verifier.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "rt"] }
+
+[lints]
+workspace = true

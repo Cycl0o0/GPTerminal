@@ -1,0 +1,3 @@
+# gpterminal-exec is the one crate that may start processes. Clippy stops at
+# the first clippy.toml it finds on the way up from a crate, so this file
+# keeps the disallowed lists of ../clippy.toml from applying here.

@@ -1,0 +1,46 @@
+[package]
+name = "gpterminal-shell"
+description = "The interactive shell (gptsh) of GPTerminal"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+brush-builtins.workspace = true
+brush-core.workspace = true
+brush-parser.workspace = true
+crossterm.workspace = true
+# The AI at the prompt: the shared single-command prompts and the client.
+gpterminal-ai.workspace = true
+gpterminal-core.workspace = true
+gpterminal-exec.workspace = true
+gpterminal-ui.workspace = true
+nu-ansi-term.workspace = true
+# The prompt and the highlighter build the styled text gpterminal-ui works
+# in, and that crate does not re-export the types.
+ratatui.workspace = true
+reedline.workspace = true
+# Reads `shell/state.json`, where `shell install` records the login shell
+# it replaced.
+serde_json.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["macros", "rt-multi-thread", "signal", "sync", "time"] }
+# The cancellation token every model call takes.
+tokio-util.workspace = true
+
+[target.'cfg(unix)'.dependencies]
+nix = { workspace = true, features = ["process", "signal", "term"] }
+
+[dev-dependencies]
+# The scripted provider the tests of the AI at the prompt answer from.
+gpterminal-ai = { workspace = true, features = ["test-util"] }
+gpterminal-ui = { workspace = true, features = ["test-util"] }
+tempfile.workspace = true
+
+[target.'cfg(unix)'.dev-dependencies]
+portable-pty.workspace = true
+
+[lints]
+workspace = true

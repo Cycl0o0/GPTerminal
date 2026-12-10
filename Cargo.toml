@@ -1,0 +1,85 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "4.0.0"
+edition = "2024"
+rust-version = "1.95"
+license = "AGPL-3.0-only"
+repository = "https://github.com/Cycl0o0/GPTerminal"
+
+[workspace.dependencies]
+gpterminal-exec = { path = "crates/exec", version = "4.0.0" }
+gpterminal-core = { path = "crates/core", version = "4.0.0" }
+gpterminal-ai = { path = "crates/ai", version = "4.0.0" }
+gpterminal-ui = { path = "crates/ui", version = "4.0.0" }
+gpterminal-agent = { path = "crates/agent", version = "4.0.0" }
+gpterminal-shell = { path = "crates/shell", version = "4.0.0" }
+gpterminal-tui = { path = "crates/tui", version = "4.0.0" }
+
+anyhow = "1.0.105"
+assert_cmd = "2.2.2"
+async-trait = "0.1.92"
+base64 = "0.23.1"
+brush-builtins = "0.3.0"
+brush-core = "0.6.0"
+brush-parser = "0.5.0"
+bytes = "1.12.2"
+clap = { version = "4.6.10", features = ["derive", "wrap_help"] }
+clap_complete = "4.6.12"
+# `use-dev-tty` for every crate: prompts read keys from the controlling
+# terminal while stdin is a pipe, and crossterm's default reader cannot poll
+# /dev/tty on macOS. This reader does not look at the terminal at all when it
+# is polled with a zero timeout: poll with at least a millisecond to ask "is
+# there input". Feature unification would switch the reader for the whole
+# program anyway; declaring it here says so.
+crossterm = { version = "0.29.0", features = ["use-dev-tty"] }
+encoding_rs = "0.8.44"
+flate2 = "1.1.11"
+futures-util = { version = "0.3.34", default-features = false, features = ["std"] }
+globset = "0.4.22"
+# The parser behind scraper, which the agent drives directly. It must stay
+# the version scraper itself depends on.
+html5ever = "0.40.1"
+ignore = "0.4.35"
+jiff = "0.2.46"
+nix = { version = "0.32.0", default-features = false }
+nu-ansi-term = "0.50.3"
+portable-pty = "0.9.0"
+process-wrap = { version = "11.1.0", default-features = false, features = ["tokio1", "process-group", "process-session", "job-object"] }
+pulldown-cmark = { version = "0.13.6", default-features = false }
+ratatui = "0.30.2"
+reedline = { version = "0.53.0", features = ["bashisms"] }
+regex = "1.13.2"
+reqwest = { version = "0.13.5", default-features = false, features = ["charset", "http2"] }
+rustls = { version = "0.23.48", default-features = false, features = ["ring", "std", "tls12"] }
+rustls-platform-verifier = "0.7.1"
+scraper = { version = "0.29.0", default-features = false }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+serde_yaml_ng = "0.10.0"
+sha2 = "0.11.3"
+similar = "3.2.1"
+syntect = { version = "5.3.0", default-features = false, features = ["default-syntaxes", "parsing", "regex-fancy"] }
+tar = { version = "0.4.46", default-features = false }
+tempfile = "3.27.0"
+thiserror = "2.0.21"
+tokio = "1.54.1"
+tokio-tungstenite = { version = "0.30.0", default-features = false, features = ["connect", "handshake"] }
+tokio-util = "0.7.20"
+unicode-width = "0.2.3"
+url = "2.5.9"
+which = "8.0.7"
+wiremock = "0.6.5"
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
